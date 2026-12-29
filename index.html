@@ -30,9 +30,10 @@
   #shoot.on{display:flex;}
   #shoot span{font-size:28px;line-height:1;}
   #shoot:active{transform:scale(.94);}
-  #dpad{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:none;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px);gap:4px;z-index:6;touch-action:none;}
+  #dpad{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:none;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,62px);gap:5px;z-index:7;touch-action:none;}
   #dpad.on{display:grid;}
-  #dpad b{display:flex;align-items:center;justify-content:center;border-radius:14px;background:rgba(6,22,17,.5);border:1px solid rgba(232,196,110,.45);color:#ffe7a8;font-size:20px;font-weight:800;}
+  #dpad b{display:flex;align-items:center;justify-content:center;border-radius:18px;background:radial-gradient(circle at 35% 30%,rgba(255,236,180,.30),rgba(10,40,30,.88) 70%);border:2px solid rgba(232,196,110,.85);color:#ffe7a8;font-size:28px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.4);}
+  #dpad b.held{background:radial-gradient(circle at 35% 30%,rgba(255,236,180,.65),rgba(40,100,65,.95) 75%);box-shadow:0 0 18px rgba(255,220,130,.55);}
   #dpad b.e{visibility:hidden;}
   .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:14;padding:14px;background:rgba(3,12,9,.42);overflow:auto;}
   .screen.on{display:flex;}
@@ -87,6 +88,11 @@
   #shoot.tb span{font-size:26px;}
   #shoot.tb small{font-size:10px;letter-spacing:.06em;margin-top:2px;}
   @media (max-height:480px){ .tbtn,#shoot.tb{width:62px;height:62px;} }
+  #btnBark{position:fixed;right:18px;bottom:calc(104px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:50%;border:2px solid rgba(232,196,110,.8);background:radial-gradient(circle at 35% 30%,rgba(255,236,180,.30),rgba(10,40,30,.85) 70%);display:none;align-items:center;justify-content:center;padding:0;z-index:6;cursor:pointer;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.4);}
+  #btnBark.on{display:flex;}
+  #btnBark:active,#btnBark.held{transform:scale(.92);box-shadow:0 0 18px rgba(255,220,130,.55);}
+  #btnBark svg{width:40px;height:40px;pointer-events:none;}
+  @media (max-height:480px){ #btnBark{width:54px;height:54px;bottom:calc(88px + env(safe-area-inset-bottom));} }
 </style>
 </head>
 <body>
@@ -113,6 +119,7 @@
   <button class="tbtn" id="btnJump" aria-label="Skok"><span>⬆</span><small>SKOK</small></button>
   <button id="shoot" class="tb" aria-label="Voda"><span>💧</span><small>VODA</small></button>
 </div>
+<button id="btnBark" aria-label="Golub — Molly laje"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="30" cy="38" rx="19" ry="13" fill="#aeb8c9"/><ellipse cx="27" cy="41" rx="12" ry="7" fill="#8b96aa"/><path d="M14 36 L3 30 L6 40 L2 45 L16 43 Z" fill="#7d889c"/><circle cx="45" cy="25" r="9" fill="#9aa6ba"/><path d="M44 18 Q47 12 50 18" stroke="#6f7a8e" stroke-width="2" fill="none"/><circle cx="47" cy="24" r="2" fill="#1d2230"/><circle cx="47.6" cy="23.4" r="0.7" fill="#fff"/><path d="M53 25 L61 28 L53 30 Z" fill="#f0a23a"/><path d="M40 27 Q44 31 50 29" stroke="#5f8f7a" stroke-width="2.2" fill="none" opacity=".8"/><rect x="26" y="49" width="2.5" height="7" fill="#d9645a"/><rect x="33" y="49" width="2.5" height="7" fill="#d9645a"/></svg></button>
 <div id="dpad" aria-hidden="true"><b class="e"></b><b data-d="up">▲</b><b class="e"></b><b data-d="left">◀</b><b class="e"></b><b data-d="right">▶</b><b class="e"></b><b data-d="down">▼</b><b class="e"></b></div>
 
 <div id="banner"><b id="bannerT">NIVO 1</b><small id="bannerS"></small></div>
@@ -282,6 +289,8 @@ const Audio_ = {
   levelup(){ [659,784,988,1318].forEach((f,i)=>this.tone(f,0.35,"sine",0.12,0,i*0.1)); },
   lumos(){ [784,988,1175,1568,1975].forEach((f,i)=>this.tone(f,0.5,"sine",0.07,0,i*0.05)); },
   over(){ [440,392,330,262].forEach((f,i)=>this.tone(f,0.35,"triangle",0.12,0,i*0.16)); },
+  bark(){ this.tone(520, 0.09, "square", 0.07, 300); this.noise(0.07, 0.08, 1200); this.tone(500, 0.1, "square", 0.07, 280, 0.14); },
+  squawk(){ this.tone(1400, 0.12, "sawtooth", 0.05, 900); this.tone(1200, 0.14, "sawtooth", 0.04, 700, 0.12); },
   tarot(){ [587,880,1175].forEach((f,i)=>this.tone(f,0.4,"sine",0.1,0,i*0.08)); }
 };
 
@@ -600,7 +609,7 @@ function generateTo(target){
 }
 
 function buildLevel(){
-  platforms = []; items = []; fires = []; bubbles = []; parts = []; floats = []; springs = [];
+  platforms = []; items = []; fires = []; bubbles = []; parts = []; floats = []; springs = []; pigeons = []; barkFx = [];
   groundY = groundTop();
   const L = curLevel();
   levelLen = 2600 + L.n * 380;
@@ -622,8 +631,11 @@ function buildLevel(){
   G.camX = 0; G.camY = 0;
   lvl.startX = 90;
   fireTimer = 3;
+  pigeonTimer = 1.2;
 }
 let springs = [];
+let pigeons = [], barkFx = [];
+let pigeonTimer = 1.2;
 let fireTimer = 3;
 
 function requestJump(){
@@ -809,6 +821,8 @@ function updateRun(dt){
   if (Math.abs(molly.vx) > 40 && Math.random() < 0.35) molly.trail.push({ x: molly.x - molly.face*16, y: molly.y - 8 + rand(-6,6), life: 0.6 });
   for (let i=molly.trail.length-1;i>=0;i--){ molly.trail[i].life -= dt; if (molly.trail[i].life <= 0) molly.trail.splice(i,1); }
 
+  updatePigeons(dt);
+
   // finish portal
   if (!L.endless && !G.transitioning && molly.x >= finishX - 6) completeLevel();
 }
@@ -832,6 +846,96 @@ function shoot(){
     if (G.rapid > 0){
       bubbles.push({ x: molly.x + dir*18, y: molly.y - 36, vx: dir*440, vy: -40, r: 7, life: 1.5 });
       bubbles.push({ x: molly.x + dir*18, y: molly.y - 16, vx: dir*440, vy: 40, r: 7, life: 1.5 });
+    }
+  }
+}
+
+
+/* ======================= Pigeons & bark ======================= */
+function spawnPigeonAhead(){
+  const grounds = platforms.filter(pl => pl.type === "ground" && pl.x > molly.x + W*0.6 && pl.x < molly.x + W*1.6 && pl.w > 160);
+  if (!grounds.length) return;
+  const g = pick(grounds);
+  const x = rand(g.x + 50, g.x + g.w - 50);
+  if (!curLevel().endless && isFinite(finishX) && x > finishX - 80) return;
+  if (pigeons.some(pg => Math.abs(pg.x - x) < 120)) return;
+  if (fires.some(f => Math.abs(f.x - x) < 70)) return;
+  pigeons.push({ x, y: groundY, state: "perch", vx: 0, vy: 0, t: rand(0, TAU), face: Math.random() < 0.5 ? -1 : 1, flap: 0 });
+}
+function pigeonFly(pg, startled){
+  if (pg.state === "fly") return;
+  pg.state = "fly";
+  pg.vx = (pg.x >= molly.x ? 1 : -1) * rand(90, 150) + (startled ? 0 : molly.face * 40);
+  pg.vy = -rand(220, 300);
+  Audio_.squawk();
+  burst(pg.x, pg.y - 12, "#c9d2e0", 8, 90);
+  burst(pg.x, pg.y - 12, "#eef2f8", 5, 70);
+}
+function bark(){
+  if (G.state !== "play") return;
+  Audio_.bark();
+  barkFx.push({ x: molly.x, y: molly.y - 24, t: 0 });
+  floatText(molly.x + molly.face*10, molly.y - 62, "AV! 🐾", "#fff3cf", 18);
+  if (G.mode !== "run") return;
+  for (const pg of pigeons){
+    if (pg.state !== "perch") continue;
+    if (Math.abs(pg.x - molly.x) < 280 && Math.abs(pg.y - molly.y) < 220){
+      pigeonFly(pg, true);
+      const got = 75 * G.combo;
+      G.euros += got;
+      floatText(pg.x, pg.y - 46, "Golub odleteo! +" + got + " €", "#ffe08a", 16);
+    }
+  }
+  updateHud();
+}
+function updatePigeons(dt){
+  pigeonTimer -= dt;
+  if (pigeonTimer <= 0){ pigeonTimer = rand(2.2, 4.0); if (pigeons.filter(pg => pg.state === "perch").length < 3) spawnPigeonAhead(); }
+  for (let i = pigeons.length - 1; i >= 0; i--){
+    const pg = pigeons[i];
+    pg.t += dt;
+    if (pg.state === "perch"){
+      if (Math.abs(pg.x - molly.x) < 34 && Math.abs(pg.y - molly.y) < 40) pigeonFly(pg, false);
+    } else {
+      pg.flap += dt * 18;
+      pg.x += pg.vx * dt; pg.y += pg.vy * dt; pg.vy -= 60 * dt;
+    }
+    if (pg.x < G.camX - 120 || pg.y < G.camY - 200 || pg.x > G.camX + W + 400) pigeons.splice(i, 1);
+  }
+  for (let i = barkFx.length - 1; i >= 0; i--){ barkFx[i].t += dt; if (barkFx[i].t > 0.7) barkFx.splice(i, 1); }
+}
+function drawPigeon(pg, time){
+  const x = pg.x - G.camX, y = pg.y - G.camY;
+  if (x < -40 || x > W + 40) return;
+  ctx.save();
+  ctx.translate(x, y);
+  const face = pg.state === "fly" ? (pg.vx >= 0 ? 1 : -1) : pg.face;
+  ctx.scale(face, 1);
+  const flying = pg.state === "fly";
+  const bob = flying ? 0 : Math.sin(pg.t * 3) * 0.8;
+  ctx.translate(0, bob);
+  ctx.fillStyle = "#7d889c"; ctx.beginPath(); ctx.moveTo(-12, -12); ctx.lineTo(-24, -16); ctx.lineTo(-22, -8); ctx.lineTo(-12, -7); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#aeb8c9"; ctx.beginPath(); ctx.ellipse(0, -12, 14, 9, -0.1, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#8b96aa";
+  if (flying){ const w = Math.sin(pg.flap) * 12; ctx.beginPath(); ctx.moveTo(-4, -14); ctx.quadraticCurveTo(2, -18 - w, 10, -16 - w*1.2); ctx.quadraticCurveTo(2, -12, -4, -14); ctx.fill(); }
+  else { ctx.beginPath(); ctx.ellipse(-2, -11, 8, 5, -0.2, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = "#9aa6ba"; ctx.beginPath(); ctx.arc(11, -21, 6, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#6fa08a"; ctx.beginPath(); ctx.arc(9, -17, 3.2, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#1d2230"; ctx.beginPath(); ctx.arc(13, -22, 1.4, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#f0a23a"; ctx.beginPath(); ctx.moveTo(16, -22); ctx.lineTo(22, -20); ctx.lineTo(16, -18.5); ctx.closePath(); ctx.fill();
+  if (!flying){ ctx.strokeStyle = "#d9645a"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-2, -4); ctx.lineTo(-2, 0); ctx.moveTo(4, -4); ctx.lineTo(4, 0); ctx.stroke(); }
+  ctx.restore();
+}
+function drawBarkFx(){
+  for (const b of barkFx){
+    const x = b.x - G.camX, y = b.y - G.camY;
+    for (let k = 0; k < 3; k++){
+      const t = b.t - k * 0.12;
+      if (t <= 0) continue;
+      const rr = 14 + t * 150;
+      ctx.strokeStyle = "rgba(255,226,140," + clamp(0.85 - t * 1.2, 0, 1) + ")";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.stroke();
     }
   }
 }
@@ -918,9 +1022,9 @@ function gameOver(reason){
 }
 
 /* ======================= Maze (Level 5) ======================= */
-const maze = { active:false, cols:9, rows:13, grid:[], cell:30, ox:0, oy:0, items:[], fires:[], face:{x:0,y:-1}, total:0, got:0, exit:null, chest:false, solved:false, move:{x:0,y:0}, t:0 };
+const maze = { active:false, cols:9, rows:11, grid:[], cell:30, ox:0, oy:0, items:[], fires:[], face:{x:0,y:-1}, total:0, got:0, exit:null, chest:false, solved:false, move:{x:0,y:0}, t:0 };
 function buildMaze(){
-  const cols = 9, rows = 13;
+  const cols = 9, rows = 11;
   const g = Array.from({length:rows}, () => Array(cols).fill(1));
   const stack = [[1,1]]; g[1][1] = 0;
   const dirs = [[0,-2],[0,2],[-2,0],[2,0]];
@@ -976,7 +1080,7 @@ function buildMaze(){
   molly.trail = [];
 }
 function layoutMaze(){
-  const topPad = 84, botPad = 130;
+  const topPad = 84, botPad = 222;
   const availH = H - topPad - botPad, availW = W - 16;
   maze.cell = Math.floor(Math.min(availW / maze.cols, availH / maze.rows));
   maze.cell = clamp(maze.cell, 18, 56);
@@ -1003,9 +1107,27 @@ function circleBlocked(px, py, r, ignoreFire){
   if (!ignoreFire && mazeFireAt(px, py, r*0.6)) return true;
   return false;
 }
+function mazeMoveAxis(mx, my, r){
+  const nx = molly.x + mx, ny = molly.y + my;
+  if (!circleBlocked(nx, ny, r)){ molly.x = nx; molly.y = ny; return; }
+  // corner-sliding assist: nudge toward the open corridor when barely clipping a corner
+  const horiz = mx !== 0;
+  const cs = maze.cell;
+  const cx = Math.floor((molly.x - maze.ox)/cs), cy = Math.floor((molly.y - maze.oy)/cs);
+  const centerX = maze.ox + (cx+0.5)*cs, centerY = maze.oy + (cy+0.5)*cs;
+  const off = horiz ? centerY - molly.y : centerX - molly.x;
+  if (Math.abs(off) < 1 || Math.abs(off) > cs*0.48) return;
+  const nudge = Math.sign(off) * Math.min(Math.abs(off), Math.max(Math.abs(mx), Math.abs(my)) * 1.6 + 1.5);
+  const sx = horiz ? molly.x : molly.x + nudge;
+  const sy = horiz ? molly.y + nudge : molly.y;
+  if (circleBlocked(sx, sy, r)) return;
+  const tx = sx + mx, ty = sy + my;
+  molly.x = sx; molly.y = sy;
+  if (!circleBlocked(tx, ty, r)){ molly.x = tx; molly.y = ty; }
+}
 function updateMaze(dt){
   maze.t += dt;
-  const r = maze.cell * 0.3;
+  const r = maze.cell * 0.26;
   let dx = 0, dy = 0;
   if (keys.left) dx -= 1; if (keys.right) dx += 1; if (keys.up) dy -= 1; if (keys.down) dy += 1;
   for (const d in dpadHeld){ if (dpadHeld[d]){ if (d==="left") dx -= 1; if (d==="right") dx += 1; if (d==="up") dy -= 1; if (d==="down") dy += 1; } }
@@ -1016,13 +1138,13 @@ function updateMaze(dt){
   }
   const len = Math.hypot(dx, dy);
   if (len > 1){ dx /= len; dy /= len; }
-  const speed = maze.cell * 4.2;
+  const speed = maze.cell * 6.0;
   if (len > 0.05){
     if (Math.abs(dx) > Math.abs(dy)) maze.face = { x: dx > 0 ? 1 : -1, y: 0 }; else maze.face = { x: 0, y: dy > 0 ? 1 : -1 };
     if (maze.face.x !== 0) molly.face = maze.face.x;
-    const nx = molly.x + dx*speed*dt, ny = molly.y + dy*speed*dt;
-    if (!circleBlocked(nx, molly.y, r)) molly.x = nx;
-    if (!circleBlocked(molly.x, ny, r)) molly.y = ny;
+    const stepLen = speed*dt;
+    if (Math.abs(dx) > 0.01) mazeMoveAxis(dx*stepLen, 0, r);
+    if (Math.abs(dy) > 0.01) mazeMoveAxis(0, dy*stepLen, r);
     molly.earPhase += dt*10;
   }
   // touching fire hurts (fires block, but corners can graze)
@@ -1077,7 +1199,8 @@ function drawMaze(time){
       const g = ctx.createLinearGradient(px, py, px, py+cs);
       g.addColorStop(0, "#1f6b45"); g.addColorStop(1, "#0e3d28");
       ctx.fillStyle = g;
-      roundRect(px+1, py+1, cs-2, cs-2, 5); ctx.fill();
+      const wi = Math.max(2, cs*0.09);
+      roundRect(px+wi, py+wi, cs-2*wi, cs-2*wi, 5); ctx.fill();
       ctx.strokeStyle = "rgba(150,240,180,.35)"; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = "rgba(190,255,210,.18)";
       ctx.beginPath(); ctx.arc(px + cs*0.3, py + cs*0.35, cs*0.12, 0, TAU); ctx.arc(px + cs*0.68, py + cs*0.62, cs*0.1, 0, TAU); ctx.fill();
@@ -1284,7 +1407,7 @@ function drawMolly(time){
   if (G.invuln > 0 && Math.floor(G.invuln*12) % 2 === 0) ctx.globalAlpha = 0.35;
   // shadow
   if (!mazeMode){ ctx.fillStyle = "rgba(0,0,0,.18)"; }
-  if (mazeMode){ ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(x, y + 14, 16, 5, 0, 0, TAU); ctx.fill(); }
+  if (mazeMode){ const ms = (maze.cell * 0.62) / 50; ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(x, y + 14*ms, 16*ms, 5*ms, 0, 0, TAU); ctx.fill(); }
   // shield
   if (G.shield){
     const pr = 34 + Math.sin(time*5)*2;
@@ -1294,6 +1417,7 @@ function drawMolly(time){
     ctx.strokeStyle = "rgba(160,255,220,.7)"; ctx.lineWidth = 1.5; ctx.stroke();
   }
   ctx.translate(x, y);
+  if (mazeMode){ const ms = (maze.cell * 0.62) / 50; ctx.scale(ms, ms); if (maze.face.y < 0 && maze.face.x === 0) { /* facing up */ } }
   ctx.scale(face * sx, sy);
   const vy = molly.vy;
   const earSwing = mazeMode ? Math.sin(molly.earPhase)*3 : (!molly.grounded ? clamp(-vy*0.012, -10, 12) : (Math.abs(molly.vx) > 20 ? Math.sin(molly.earPhase*1.6)*4 : Math.sin(time*2)*1.2));
@@ -1445,6 +1569,7 @@ function showHud(on){
   $("hud").classList.toggle("on", on);
   $("shoot").classList.toggle("on", on);
   $("padR").classList.toggle("on", on);
+  $("btnBark").classList.toggle("on", on);
   $("padL").classList.toggle("on", on && G.mode !== "maze");
   $("btnJump").style.display = G.mode === "maze" ? "none" : "";
   if (!on){ $("prog").classList.remove("on"); $("dpad").classList.remove("on"); }
@@ -1544,14 +1669,48 @@ btnJump.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropa
 const jumpOff = () => btnJump.classList.remove("held");
 btnJump.addEventListener("pointerup", jumpOff); btnJump.addEventListener("pointercancel", jumpOff); btnJump.addEventListener("pointerleave", jumpOff);
 
+const barkBtn = $("btnBark");
+barkBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); Audio_.unlock(); barkBtn.classList.add("held"); bark(); });
+const barkOff = () => barkBtn.classList.remove("held");
+barkBtn.addEventListener("pointerup", barkOff); barkBtn.addEventListener("pointercancel", barkOff); barkBtn.addEventListener("pointerleave", barkOff);
 const shootBtn = $("shoot");
 shootBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); Audio_.unlock(); shoot(); });
-document.querySelectorAll("#dpad b[data-d]").forEach(b => {
-  const d = b.dataset.d;
-  b.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); dpadHeld[d] = true; Audio_.unlock(); });
-  const off = () => { dpadHeld[d] = false; };
-  b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off);
+const dpadEl = $("dpad");
+const dpadPtrs = new Map();
+function dpadDirAt(x, y){
+  let best = null, bd = 1e9;
+  dpadEl.querySelectorAll("b[data-d]").forEach(b => {
+    const rc = b.getBoundingClientRect();
+    const cx = rc.left + rc.width/2, cy = rc.top + rc.height/2;
+    const d = Math.hypot(x - cx, y - cy);
+    if (d < bd){ bd = d; best = b.dataset.d; }
+  });
+  return bd < 80 ? best : null;
+}
+function dpadRefresh(){
+  for (const k in dpadHeld) dpadHeld[k] = false;
+  for (const v of dpadPtrs.values()) if (v) dpadHeld[v] = true;
+  dpadEl.querySelectorAll("b[data-d]").forEach(b => b.classList.toggle("held", !!dpadHeld[b.dataset.d]));
+}
+dpadEl.addEventListener("pointerdown", (e) => {
+  e.preventDefault(); e.stopPropagation(); Audio_.unlock();
+  const t = e.target.closest("b[data-d]");
+  dpadPtrs.set(e.pointerId, t ? t.dataset.d : dpadDirAt(e.clientX, e.clientY));
+  try { dpadEl.setPointerCapture(e.pointerId); } catch(err){}
+  dpadRefresh();
 });
+dpadEl.addEventListener("pointermove", (e) => {
+  if (!dpadPtrs.has(e.pointerId)) return;
+  const d = dpadDirAt(e.clientX, e.clientY);
+  if (d) dpadPtrs.set(e.pointerId, d);
+  dpadRefresh();
+});
+function dpadRelease(e){ if (dpadPtrs.delete(e.pointerId)) dpadRefresh(); }
+dpadEl.addEventListener("pointerup", dpadRelease);
+dpadEl.addEventListener("pointercancel", dpadRelease);
+dpadEl.addEventListener("lostpointercapture", dpadRelease);
+dpadEl.addEventListener("touchstart", (e) => e.preventDefault(), { passive:false });
+dpadEl.addEventListener("touchend", (e) => e.preventDefault(), { passive:false });
 window.addEventListener("keydown", (e) => {
   const k = e.key;
   if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," ","a","d","w","s","A","D","W","S"].includes(k)) e.preventDefault();
@@ -1563,6 +1722,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (k === "ArrowDown" || k === "s" || k === "S") keys.down = true;
   if (k === "f" || k === "F" || k === "x" || k === "X" || k === "Shift"){ if (!e.repeat) shoot(); }
+  if (k === "e" || k === "E" || k === "b" || k === "B"){ if (!e.repeat) bark(); }
   if (k === "p" || k === "P" || k === "Escape"){ if (G.state === "play") pauseGame(); else if (G.state === "pause") resumeGame(); }
   if (k === "Enter" && G.state === "menu"){ Audio_.unlock(); startRun(1); }
 });
@@ -1636,12 +1796,14 @@ function frame(now){
       drawScenery();
       for (const p of platforms){ if (p.state === "gone") continue; if (p.type === "ground") drawGround(p); else drawPlatform(p, G.time); }
       for (const s of springs) drawSpring(s);
+      for (const pg of pigeons) drawPigeon(pg, G.time);
       drawPortal(G.time);
       for (const it of items) drawItem(it);
       for (const b of bubbles) drawBubble(b.x, b.y, b.r, G.time);
       for (const f of fires) if (!f.dead) drawFire(f);
       drawParticles();
       drawMolly(G.time);
+      drawBarkFx();
       ctx.textAlign = "left"; ctx.font = "800 12px Nunito, sans-serif"; ctx.fillStyle = "rgba(255,240,200,.8)";
       ctx.fillText("Put: " + G.distM + " m", 12, 84);
     }
@@ -1654,7 +1816,7 @@ resize();
 refreshMenu();
 showHud(false);
 requestAnimationFrame(frame);
-window.__molly = { G, LEVELS, maze, startRun, get platforms(){ return platforms; }, get items(){ return items; }, get fires(){ return fires; }, get springs(){ return springs; }, get bubbles(){ return bubbles; }, molly, completeLevel, shoot, get finishX(){ return finishX; }, get groundY(){ return groundY; } };
+window.__molly = { G, LEVELS, maze, startRun, get platforms(){ return platforms; }, get items(){ return items; }, get fires(){ return fires; }, get springs(){ return springs; }, get pigeons(){ return pigeons; }, bark, get bubbles(){ return bubbles; }, molly, completeLevel, shoot, get finishX(){ return finishX; }, get groundY(){ return groundY; } };
 })();
 </script>
 </body>
