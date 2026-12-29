@@ -832,7 +832,17 @@ function shoot(){
   shootCooldown = G.rapid > 0 ? 0.12 : 0.28;
   Audio_.bubble();
   if (G.mode === "maze"){
-    const d = maze.face;
+    let d = { x: maze.face.x, y: maze.face.y };
+    // Auto-aim toward nearest active fire in maze within 5 cells so Molly never misses a fire below/beside her
+    let bestFire = null, bestDist = maze.cell * 5.2;
+    for (const f of maze.fires){
+      if (f.dead) continue;
+      const fx = maze.ox + (f.cx + 0.5) * maze.cell;
+      const fy = maze.oy + (f.cy + 0.5) * maze.cell;
+      const dist = Math.hypot(fx - molly.x, fy - molly.y);
+      if (dist < bestDist){ bestDist = dist; bestFire = { dx: (fx - molly.x) / (dist || 1), dy: (fy - molly.y) / (dist || 1) }; }
+    }
+    if (bestFire){ d = { x: bestFire.dx, y: bestFire.dy }; maze.face = d; }
     const sp = 330;
     shots.push({ x: molly.x, y: molly.y, vx: d.x*sp, vy: d.y*sp, r: 8, life: 2.2 });
     if (G.rapid > 0){
